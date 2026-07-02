@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<!-- ===== ページタイトル・説明文（検索結果やタブに表示されます） ===== -->
+<title>ご機嫌ママ度 診断チェック</title>
+<meta name="description" content="10個の質問に「はい／いいえ」で答えるだけで、あなたの「ご機嫌ママ度」をパーセンテージでチェック。脳科学の視点を参考にした、頑張り方のクセを知るためのセルフチェックです。">
+
+<!-- ===== OGP設定（SNSでシェアされた時に表示される内容） ===== -->
+<meta property="og:title" content="ご機嫌ママ度 診断チェック">
+<meta property="og:description" content="10個の質問に答えるだけで、あなたの「ご機嫌ママ度」がパーセンテージでわかります。脳科学の視点を参考にした、頑張り方のクセのセルフチェック。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ご機嫌ママ度 診断チェック">
+<meta name="twitter:description" content="10個の質問に答えるだけで、あなたの「ご機嫌ママ度」がパーセンテージでわかります。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     RESET / BASE
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  /* ============================================================
+     デザイントークン（配色・角丸・影をここでまとめて調整できます）
+     ・ベース   : 白〜アイボリー
+     ・アクセント: ピンクベージュ／テラコッタ系
+     ============================================================ */
+  :root {
+    --accent:      #C97B63; /* テラコッタ（メインボタンなど） */
+    --accent-dark: #B2634C; /* テラコッタ（ホバー・押下時） */
+    --accent-lt:   #F3D9CE; /* 淡いピンクベージュ（背景アクセント） */
+    --accent-bg:   #FBEFE9; /* うすいピンクベージュ背景 */
+    --bg:          #FFFDF9; /* ベース背景（オフホワイト） */
+    --bg2:         #F7F1E9; /* アイボリー背景 */
+    --white:       #FFFFFF;
+    --ink:         #4A3F3A; /* 本文文字色（黒よりやわらかい茶系） */
+    --ink-md:      #7A6E68;
+    --ink-lt:      #A99E97;
+    --line:        #EBE1D8;
+
+    --radius-lg:  24px;
+    --radius:     16px;
+    --radius-sm:  10px;
+    --radius-pill: 999px;
+
+    --shadow:     0 6px 20px rgba(180, 130, 100, 0.12);
+    --shadow-md:  0 10px 32px rgba(180, 130, 100, 0.16);
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ============================================================
+     全体レイアウト
+     ============================================================ */
+  .app {
+    max-width: 480px; /* スマホ幅を基準にした中央寄せレイアウト */
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    flex: 1;
+    padding: 32px 24px 56px;
+    animation: fadeIn 0.35s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     共通パーツ
+     ============================================================ */
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent-dark);
+    background: var(--accent-bg);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 7.5vw, 32px);
+    font-weight: 900;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--accent-dark);
+    line-height: 1.7;
+  }
+
+  h2 {
+    font-size: clamp(20px, 6vw, 24px);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .lead {
+    margin-top: 18px;
+    color: var(--ink-md);
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .disclaimer {
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: var(--ink-lt);
+    line-height: 1.8;
+  }
+
+  /* 角丸・タップしやすい大きさのボタン */
+  .btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    padding: 18px 24px;
+    border-radius: var(--radius-pill);
+    font-size: 16px;
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+
+  .btn-secondary {
+    background: var(--white);
+    color: var(--accent-dark);
+    border: 1.5px solid var(--accent-lt);
+  }
+
+  .btn-text {
+    background: none;
+    color: var(--ink-md);
+    font-weight: 500;
+    text-decoration: underline;
+    padding: 12px;
+  }
+
+  /* ============================================================
+     トップ画面
+     ============================================================ */
+  #screen-top { justify-content: center; text-align: center; }
+
+  /* ロゴ画像（images/logo.png）。差し替える場合は同じファイル名で上書きしてください */
+  .top-logo {
+    width: 132px;
+    margin: 0 auto 18px;
+  }
+
+  .top-meta {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--ink-lt);
+  }
+  .top-meta span { display: flex; align-items: center; gap: 6px; }
+
+  .top-cta { margin-top: 40px; }
+
+  /* ============================================================
+     質問画面
+     ============================================================ */
+  #screen-quiz { justify-content: flex-start; }
+
+  .progress-wrap { margin-bottom: 8px; }
+  .progress-label {
+    font-size: 13px;
+    color: var(--ink-md);
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--bg2);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .question-card {
+    margin-top: 40px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 36px 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .question-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin-bottom: 14px;
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.85;
+  }
+
+  .answer-buttons {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .answer-btn {
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    border: 2px solid var(--line);
+    background: var(--white);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .answer-btn:active { transform: scale(0.98); }
+  .answer-btn.yes:hover { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-dark); }
+  .answer-btn.no:hover  { border-color: var(--ink-lt); background: var(--bg2); }
+
+  .quiz-back {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  /* ============================================================
+     結果画面
+     ============================================================ */
+  #screen-result { justify-content: flex-start; }
+
+  .result-badge {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  /* ご機嫌ママ度パーセンテージ表示 */
+  .score-block {
+    text-align: center;
+    background: linear-gradient(180deg, var(--accent-bg) 0%, var(--bg) 100%);
+    border-radius: var(--radius-lg);
+    padding: 32px 20px 26px;
+  }
+  .score-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-md);
+  }
+  .score-value {
+    margin-top: 10px;
+    line-height: 1;
+  }
+  .score-value #score-number {
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--accent-dark);
+    letter-spacing: -0.02em;
+  }
+  .score-value .score-unit {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent-dark);
+    margin-left: 2px;
+  }
+
+  .result-type {
+    text-align: center;
+    margin-top: 22px;
+    font-size: clamp(21px, 6.5vw, 25px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .result-type .result-type-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .result-card {
+    margin-top: 24px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  /* 低スコア時のフォロー文言 */
+  .result-followup {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    background: var(--accent-bg);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    line-height: 1.8;
+  }
+
+  .result-body {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 2;
+    white-space: pre-wrap;
+  }
+
+  .result-step {
+    margin-top: 24px;
+    background: var(--accent-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .result-step-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin-bottom: 8px;
+  }
+  .result-step-text {
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.9;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 40px 0 32px;
+  }
+
+  .cta-block { text-align: center; }
+  .cta-heading {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .cta-text {
+    font-size: 14.5px;
+    color: var(--ink-md);
+    line-height: 1.95;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  /* 保存ボタン・相談予約ボタンの横並び */
+  .action-buttons-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .action-buttons-row .btn {
+    flex: 1 1 140px;
+    padding: 16px 12px;
+    font-size: 14.5px;
+  }
+
+  .line-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-lt);
+  }
+
+  .result-footer-actions {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  footer.credit {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-lt);
+    padding: 24px 24px 40px;
+  }
+
+  /* ============================================================
+     印刷用（結果保存）レイアウト
+     「結果を保存する」ボタン押下で window.print() を実行し、
+     この @media print ブロックで操作用UIを非表示、
+     診断結果だけがきれいに出力されるようにしています。
+     ============================================================ */
+  .print-summary { display: none; }
+
+  @media print {
+    /* ボタン・進捗・注記など、操作用UIをすべて非表示 */
+    .no-print { display: none !important; }
+
+    body, .app { background: #fff; }
+    .app { max-width: 100%; }
+    .screen { padding: 0; display: none; }
+    #screen-result { display: flex; }
+
+    .score-block { background: none; border: 1px solid var(--line); }
+    .result-card { box-shadow: none; border: 1px solid var(--line); }
+
+    /* 印刷時のみ、チェックが入った質問一覧を表示 */
+    .print-summary {
+      display: block;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .print-summary-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+    }
+    .print-summary-list {
+      list-style: none;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================
+       1. トップ画面
+       ============================================================ -->
+  <section id="screen-top" class="screen active">
+    <!-- ロゴ画像。差し替える場合は images/logo.png を上書きしてください -->
+    <img src="images/logo.png" alt="ロゴ" class="top-logo">
+    <div class="eyebrow">ママのための無料セルフチェック</div>
+    <h1>ご機嫌ママ度<br>診断チェック</h1>
+    <p class="subtitle">脳科学の視点から見える、あなたの"頑張り方のクセ"</p>
+    <p class="lead">
+      毎日頑張っているママへ。<br>
+      10個の質問に「はい／いいえ」で答えるだけで、<br>
+      今のあなたの"ご機嫌ママ度"がわかります。
+    </p>
+    <p class="disclaimer">
+      ※本チェックは学術的な診断を目的としたものではなく、脳科学の視点を参考にした「傾向を知るための」セルフチェックです。結果を断定するものではありません。
+    </p>
+    <div class="top-meta">
+      <span>⏱ 所要時間 約1分</span>
+      <span>❓ 質問数 全10問</span>
+    </div>
+    <div class="top-cta">
+      <button class="btn btn-primary" onclick="startQuiz()">診断をはじめる</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. 質問画面（1問ずつ表示・進捗バー付き）
+       ============================================================ -->
+  <section id="screen-quiz" class="screen">
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">1 / 10問</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-number" id="question-number">Q1</div>
+      <div class="question-text" id="question-text"></div>
+
+      <div class="answer-buttons">
+        <button class="answer-btn yes" onclick="answerQuestion(true)">はい</button>
+        <button class="answer-btn no" onclick="answerQuestion(false)">いいえ</button>
+      </div>
+    </div>
+
+    <div class="quiz-back">
+      <button class="btn btn-text" onclick="goToPreviousQuestion()">ひとつ前の質問に戻る</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. 結果画面
+       ============================================================ -->
+  <section id="screen-result" class="screen">
+
+    <!-- ご機嫌ママ度パーセンテージ -->
+    <div class="score-block">
+      <div class="score-label">あなたの"ご機嫌ママ度"は</div>
+      <div class="score-value"><span id="score-number">0</span><span class="score-unit">%</span></div>
+    </div>
+
+    <div class="result-type">
+      <span class="result-type-label">タイプ診断</span>
+      <span id="result-type-name"></span>
+    </div>
+
+    <div class="result-card">
+      <!-- 40%未満の場合のみ表示されるフォロー文言（JSで挿入） -->
+      <div class="result-followup" id="result-followup" style="display:none;"></div>
+
+      <div class="result-body" id="result-body"></div>
+      <div class="result-step">
+        <div class="result-step-label">今日の一歩</div>
+        <div class="result-step-text" id="result-step-text"></div>
+      </div>
+
+      <!-- 印刷時のみ表示される、チェックが入った質問一覧 -->
+      <div class="print-summary">
+        <div class="print-summary-title">「はい」と答えた質問</div>
+        <ul class="print-summary-list" id="print-summary-list"></ul>
+      </div>
+    </div>
+
+    <div class="divider no-print"></div>
+
+    <!-- 共通CTA部分（全タイプ共通・印刷時は非表示） -->
+    <div class="cta-block no-print">
+      <div class="cta-heading">ここまで診断してみて、いかがでしたか？</div>
+      <p class="cta-text">
+        こうしたタイプは、性格ではなく"今の状態"を表しているだけなので、誰でも変えていくことができます。<br><br>
+        「もう少し詳しく、自分のことを知りたい」と思われた方は、無料の個別相談も行っています。診断結果を見せていただきながら、あなたに合った関わり方や整え方を一緒に考えさせてください。
+      </p>
+
+      <div class="action-buttons-row">
+        <!-- 結果を印刷（PDF保存）するボタン。window.print()を呼び出すだけ -->
+        <button class="btn btn-secondary" onclick="window.print()">結果を保存する</button>
+        <!-- 診断結果を事前入力した状態でGoogleフォームを開くボタン（hrefは結果表示時にJSでセット） -->
+        <a href="#" id="cta-form-link" class="btn btn-primary" target="_blank" rel="noopener">無料相談を予約する</a>
+      </div>
+      <p class="line-note">※タップするとLINE公式アカウント（無料相談フォーム）に移動します</p>
+    </div>
+
+    <div class="result-footer-actions no-print">
+      <button class="btn btn-secondary" onclick="restartQuiz()">診断をやり直す</button>
+    </div>
+  </section>
+
+  <footer class="credit no-print">© ご機嫌ママ度 診断チェック</footer>
+</div>
+
+<script>
+  /* ============================================================
+     質問データ
+     group: 'A' = 我慢・自己抑制の傾向 / 'B' = 過剰適応・頑張りすぎの傾向
+     文言を変更したい場合は text の値だけ書き換えればOK
+     ============================================================ */
+  const QUESTIONS = [
+    { group: 'A', text: '自分の意見より、周りの空気を優先することが多い' },
+    { group: 'A', text: '「疲れた」「しんどい」と口に出すのは、なんとなく気が引ける' },
+    { group: 'A', text: 'イライラしても、その場では笑顔でやり過ごすことが多い' },
+    { group: 'A', text: '「私さえ我慢すれば丸く収まる」と思うことがある' },
+    { group: 'A', text: '最後に自分の"やりたいこと"を叶えたのがいつか、思い出せない' },
+    { group: 'B', text: '頼まれると断れず、気づけば予定がいっぱいになっている' },
+    { group: 'B', text: '「もっとちゃんとやらなきゃ」が口癖のようになっている' },
+    { group: 'B', text: '家族や周りのために動いている時間が、1日のほとんどを占める' },
+    { group: 'B', text: '頑張っている自覚はあるのに、達成感より疲労感の方が大きい' },
+    { group: 'B', text: '誰かに「頑張りすぎだよ」と言われたことがある' },
+  ];
+
+  /* ============================================================
+     結果タイプの文言
+     本文・今日の一歩の文言を変更したい場合はここを書き換えればOK
+     ============================================================ */
+  const RESULT_TYPES = {
+    gaman: {
+      title: '我慢型（抑圧タイプ）',
+      body: '自分の感情や本音を、無意識のうちに脇に置いてしまうクセがあるようです。これは我慢強さや優しさの表れでもありますが、同時に、自分でも気づかないうちに心のエネルギーを消耗しているサインでもあります。脳は、感情を出さない状態が続くと、"感じる力"自体を鈍らせていくことが分かっています。イライラが急に爆発してしまうのは、実は我慢強いあなたほど起こりやすい現象なんです。',
+      step: '1日1回、「本当はこう思ってた」を、誰かにではなく、まず自分の中で言葉にしてみてください。',
+    },
+    karamawari: {
+      title: '空回り型（過剰適応タイプ）',
+      body: '周りのために、常にフル稼働している状態のようです。頑張り屋で責任感が強い一方で、"頑張ること"自体が目的になってしまい、本来の目的やご自身の願いが置き去りになっているかもしれません。脳は、休息のないまま頑張り続けると、判断力や心の余白がどんどん失われていく仕組みになっています。',
+      step: '今日1つだけ、「やらなくていいこと」を決めてみてください。手放す練習が、余白を取り戻す第一歩になります。',
+    },
+    genkai: {
+      title: '限界突破型（我慢×空回り複合タイプ）',
+      body: '我慢することにも、頑張ることにも、両方全力で取り組んでいる状態です。これは裏を返せば、それだけ責任感が強く、家族や周りを大切に思っている証拠でもあります。ただ、脳と心のエネルギーには限りがあります。我慢しながら頑張り続けることは、車で例えるなら、ブレーキとアクセルを同時に踏み続けているような状態。そろそろ、少しだけ手を止めても大丈夫なタイミングかもしれません。',
+      step: '「頑張らなくていい5分間」を、今日、意識してつくってみてください。',
+    },
+    gokigen: {
+      title: 'ご機嫌キープ型',
+      body: '今のあなたは、自分の気持ちと上手に付き合えているようです。これはとても大切な力です。ただ、環境やライフステージが変わると、このバランスは意外と簡単に崩れることがあります（駐在帯同、受験期、仕事復帰など）。',
+      step: '「今の私を保つために大事にしていること」を、一度言葉にして書き出してみてください。',
+    },
+  };
+
+  /* 40%未満（低スコア）の場合に本文冒頭へ挿入するフォロー文言 */
+  const LOW_SCORE_FOLLOWUP = '数字が低いからダメ、という意味ではありません。今は"頑張り時"だったというだけです。';
+  const LOW_SCORE_THRESHOLD = 40;
+
+  /* ============================================================
+     Googleフォーム連携設定
+     まだ実際のフォームを用意していない場合はダミーURLのまま動作確認できます。
+     本番運用時は、以下の4つの値をGoogleフォームの実際の値に差し替えてください。
+     （フォーム編集画面 右上「⋮」→「事前入力したリンクを取得」で確認できます）
+     ============================================================ */
+  const GOOGLE_FORM_BASE_URL = 'https://forms.gle/example'; // ← Googleフォームの事前入力ベースURLに差し替え
+  const ENTRY_ID_TYPE            = 'entry.111111111'; // ← 「診断結果タイプ」項目のentry ID
+  const ENTRY_ID_PERCENTAGE      = 'entry.222222222'; // ← 「ご機嫌ママ度（%）」項目のentry ID
+  const ENTRY_ID_CHECKED_ITEMS   = 'entry.333333333'; // ← 「チェックが入った質問番号」項目のentry ID
+
+  /* 診断結果からGoogleフォームの事前入力URLを組み立てる */
+  function buildGoogleFormUrl(typeTitle, percentage, checkedNumbers) {
+    const params = new URLSearchParams();
+    params.set(ENTRY_ID_TYPE, typeTitle);
+    params.set(ENTRY_ID_PERCENTAGE, percentage + '%');
+    params.set(ENTRY_ID_CHECKED_ITEMS, checkedNumbers.join(','));
+    return GOOGLE_FORM_BASE_URL + '?' + params.toString();
+  }
+
+  /* ============================================================
+     状態管理
+     ============================================================ */
+  let currentIndex = 0;           // 現在の質問番号（0始まり）
+  let answers = [];               // 各質問への回答（true=はい / false=いいえ）を順番に格納
+
+  const screenTop    = document.getElementById('screen-top');
+  const screenQuiz    = document.getElementById('screen-quiz');
+  const screenResult  = document.getElementById('screen-result');
+
+  function showScreen(el) {
+    [screenTop, screenQuiz, screenResult].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  /* 診断スタート */
+  function startQuiz() {
+    currentIndex = 0;
+    answers = [];
+    showScreen(screenQuiz);
+    renderQuestion();
+  }
+
+  /* 現在の質問を描画 */
+  function renderQuestion() {
+    const total = QUESTIONS.length;
+    const q = QUESTIONS[currentIndex];
+
+    document.getElementById('question-number').textContent = 'Q' + (currentIndex + 1);
+    document.getElementById('question-text').textContent = q.text;
+    document.getElementById('progress-label').textContent = (currentIndex + 1) + ' / ' + total + '問';
+    document.getElementById('progress-bar-fill').style.width = (((currentIndex) / total) * 100) + '%';
+  }
+
+  /* 回答を記録して次の質問へ */
+  function answerQuestion(isYes) {
+    answers[currentIndex] = isYes;
+
+    if (currentIndex < QUESTIONS.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      document.getElementById('progress-bar-fill').style.width = '100%';
+      showResult();
+    }
+  }
+
+  /* ひとつ前の質問に戻る */
+  function goToPreviousQuestion() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+    } else {
+      showScreen(screenTop);
+    }
+  }
+
+  /* ============================================================
+     判定ロジック
+     A群3個以上 かつ B群3個以上 → 限界突破型
+     A群3個以上 かつ B群2個以下 → 我慢型
+     B群3個以上 かつ A群2個以下 → 空回り型
+     いずれにも当てはまらない   → ご機嫌キープ型
+     ============================================================ */
+  function judgeType(countA, countB) {
+    if (countA >= 3 && countB >= 3) return 'genkai';
+    if (countA >= 3 && countB <= 2) return 'gaman';
+    if (countB >= 3 && countA <= 2) return 'karamawari';
+    return 'gokigen';
+  }
+
+  /* 結果画面を表示 */
+  function showResult() {
+    let countA = 0;
+    let countB = 0;
+    const checkedNumbers = []; // 「はい」と答えた質問番号（1始まり）
+
+    QUESTIONS.forEach((q, i) => {
+      if (answers[i] === true) {
+        if (q.group === 'A') countA++;
+        if (q.group === 'B') countB++;
+        checkedNumbers.push(i + 1);
+      }
+    });
+
+    const yesTotal = checkedNumbers.length;
+
+    /* ご機嫌ママ度（%） = (10 − 「はい」の合計数) ÷ 10 × 100 */
+    const percentage = Math.round((QUESTIONS.length - yesTotal) / QUESTIONS.length * 100);
+
+    const typeKey = judgeType(countA, countB);
+    const result = RESULT_TYPES[typeKey];
+
+    document.getElementById('score-number').textContent = percentage;
+    document.getElementById('result-type-name').textContent = result.title;
+    document.getElementById('result-body').textContent = result.body;
+    document.getElementById('result-step-text').textContent = result.step;
+
+    /* 40%未満の場合のみ、本文の冒頭にフォロー文言を表示 */
+    const followupEl = document.getElementById('result-followup');
+    if (percentage < LOW_SCORE_THRESHOLD) {
+      followupEl.textContent = LOW_SCORE_FOLLOWUP;
+      followupEl.style.display = 'block';
+    } else {
+      followupEl.style.display = 'none';
+    }
+
+    /* 印刷用：「はい」と答えた質問の一覧 */
+    const printList = document.getElementById('print-summary-list');
+    printList.innerHTML = '';
+    checkedNumbers.forEach(num => {
+      const li = document.createElement('li');
+      li.textContent = 'Q' + num + '　' + QUESTIONS[num - 1].text;
+      printList.appendChild(li);
+    });
+
+    /* Googleフォームへの事前入力リンクをセット */
+    document.getElementById('cta-form-link').href =
+      buildGoogleFormUrl(result.title, percentage, checkedNumbers);
+
+    showScreen(screenResult);
+  }
+
+  /* 診断をやり直す */
+  function restartQuiz() {
+    currentIndex = 0;
+    answers = [];
+    showScreen(screenTop);
+  }
+</script>
+
+</body>
+</html>
